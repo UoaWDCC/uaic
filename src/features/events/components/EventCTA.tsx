@@ -14,30 +14,28 @@ interface EventCTAProps {
   status: RegistrationStatus;
   eventId: string;
   registrationLink?: string | null;
-  // "Learn More" opens whichever of these is given; with neither it's hidden
-  // (e.g. on the event's own page, where there's nothing more to learn).
-  onLearnMore?: () => void;
-  learnMoreHref?: string;
-  // "card" sits inline at the bottom of an event card; "panel" is the
-  // standalone boxed version from the Figma EventCTA component (#458).
-  layout?: "card" | "panel";
+  className?: string;
 }
 
+// Sized in --event-unit, which the event card and details page scale with
+// their own layout (1px by default).
 const Heading = ({ children, icon }: { children: ReactNode; icon?: ReactNode }) => (
-  <p className="text-ink flex items-center gap-[8px] text-[18px] leading-[24px] font-medium">
+  <p
+    className={`text-ink flex items-center gap-[calc(8*var(--event-unit))] text-[calc(20*var(--event-unit))] leading-[1.2] ${icon ? "font-medium" : "font-normal"}`}
+  >
     {icon}
     {children}
   </p>
 );
 
 const Subtext = ({ children }: { children: ReactNode }) => (
-  <p className="text-muted-foreground text-[14px] leading-[20px]">{children}</p>
+  <p className="text-muted-foreground text-[calc(14*var(--event-unit))] leading-[1.428571]">
+    {children}
+  </p>
 );
 
-// Stacked on phones: two half-width pills are too narrow for labels like
-// "No Spots Remaining" below roughly 500px.
-// Links to the onsite registration page. Until that page exists (see
-// ONSITE_REGISTRATION_LIVE) it falls back to the event's external form if it
+// Links to the onsite registration page. While that's switched off (see
+// isOnsiteRegistrationLive) it falls back to the event's external form if it
 // has one, so onsite-signup events stay registerable; with neither it's a
 // neutral disabled pill rather than a promise of when registration opens.
 const OnsiteButton = ({
@@ -49,54 +47,59 @@ const OnsiteButton = ({
   fallbackLink?: string | null;
   children: ReactNode;
 }) => {
-  if (href) return <EventPillButton href={href}>{children}</EventPillButton>;
+  if (href)
+    return (
+      <EventPillButton href={href} size="panel">
+        {children}
+      </EventPillButton>
+    );
   if (fallbackLink) {
     return (
-      <EventPillButton href={fallbackLink} external>
+      <EventPillButton href={fallbackLink} external size="panel">
         {children}
       </EventPillButton>
     );
   }
-  return <EventPillButton variant="disabled">Registration Unavailable</EventPillButton>;
+  return (
+    <EventPillButton variant="disabled" size="panel">
+      Registration Unavailable
+    </EventPillButton>
+  );
 };
 
-const ButtonRow = ({ children }: { children: ReactNode }) => (
-  <div className="sm:gap-comfortable flex w-full flex-col items-stretch gap-[10px] sm:flex-row">
-    {children}
-  </div>
-);
+// Where a still-running event's "Signups Open" pill goes, or null once signups
+// have closed (or there was never anywhere to register).
+const getInProgressTarget = (
+  status: "in-progress" | "in-progress-external" | "in-progress-closed",
+  registrationHref: string | null,
+  registrationLink?: string | null,
+) => {
+  if (status === "in-progress" && registrationHref)
+    return { href: registrationHref, external: false };
+  if (status !== "in-progress-closed" && registrationLink)
+    return { href: registrationLink, external: true };
+  return null;
+};
 
-// The registration call-to-action for one event. Each `status` maps to one
-// Figma variant - all the deciding happens in `getRegistrationStatus`, this
-// only renders the result.
-const EventCTA = ({
-  status,
-  eventId,
-  registrationLink,
-  onLearnMore,
-  learnMoreHref,
-  layout = "card",
-}: EventCTAProps) => {
-  const isPanel = layout === "panel";
+// The registration call-to-action for one event, as the boxed panel from the
+// Figma EventCTA component (#458). Each `status` maps to one Figma variant -
+// all the deciding happens in `getRegistrationStatus`, this only renders it.
+const EventCTA = ({ status, eventId, registrationLink, className = "" }: EventCTAProps) => {
   const registrationHref = getEventRegistrationHref(eventId);
-
-  const learnMore =
-    onLearnMore || learnMoreHref ? (
-      <EventPillButton variant="secondary" onClick={onLearnMore} href={learnMoreHref}>
-        Learn More
-      </EventPillButton>
-    ) : null;
 
   const renderContent = () => {
     switch (status) {
       case "open":
+        // Figma keeps the heading on desktop. On mobile it shows only the
+        // centered invitation.
         return (
-          <div className="gap-comfortable flex w-full flex-col lg:flex-row lg:items-end">
-            <div className="min-w-0 lg:flex-1">
-              <Heading>Open event — no signup required</Heading>
-              <Subtext>This event is open to everyone. Just show up!</Subtext>
-            </div>
-            {learnMore && <div className="flex lg:flex-1">{learnMore}</div>}
+          <div>
+            <p className="text-ink hidden text-[calc(20*var(--event-unit))] leading-[1.2] md:block">
+              Open event - no signup required
+            </p>
+            <p className="text-muted-foreground text-center text-[calc(20*var(--event-unit))] leading-[1.1] md:mt-[calc(4*var(--event-unit))] md:text-left md:leading-[1.2]">
+              This event is open to everyone. Just show up!
+            </p>
           </div>
         );
 
@@ -104,17 +107,14 @@ const EventCTA = ({
       case "requires-signup":
         return (
           <>
-            {isPanel && status === "requires-signup" && <Heading>No membership required</Heading>}
-            <ButtonRow>
-              {/* "external" never has an onsite page - its form is the link. */}
-              <OnsiteButton
-                href={status === "external" ? null : registrationHref}
-                fallbackLink={registrationLink}
-              >
-                Register Now
-              </OnsiteButton>
-              {learnMore}
-            </ButtonRow>
+            {status === "requires-signup" && <Heading>No membership required</Heading>}
+            {/* "external" never has an onsite page - its form is the link. */}
+            <OnsiteButton
+              href={status === "external" ? null : registrationHref}
+              fallbackLink={registrationLink}
+            >
+              {status === "requires-signup" ? "Complete Registration" : "Register Now"}
+            </OnsiteButton>
           </>
         );
 
@@ -122,44 +122,47 @@ const EventCTA = ({
         return (
           <>
             <Heading>Members only</Heading>
-            <ButtonRow>
-              <OnsiteButton href={registrationHref} fallbackLink={registrationLink}>
-                Register Now
-              </OnsiteButton>
-              {learnMore}
-            </ButtonRow>
+            <OnsiteButton href={registrationHref} fallbackLink={registrationLink}>
+              Complete Registration
+            </OnsiteButton>
           </>
         );
 
       case "members-only-logged-out":
       case "members-only-non-member":
         return (
-          <div
-            className={`gap-comfortable flex w-full flex-col ${isPanel ? "" : "lg:flex-row lg:items-end"}`}
-          >
-            <div className="flex min-w-0 items-start gap-[10px] lg:flex-1">
-              <span className="border-primary-light text-primary-light mt-[2px] flex h-[24px] w-[24px] flex-shrink-0 items-center justify-center rounded-full border-[1.5px]">
-                <LuLock size={12} aria-hidden="true" />
+          <div className="flex w-full flex-col gap-[calc(24*var(--event-unit))]">
+            <div className="flex min-w-0 items-start gap-[calc(10*var(--event-unit))]">
+              <span className="border-primary-light text-primary-light mt-[calc(2*var(--event-unit))] flex h-[calc(32*var(--event-unit))] w-[calc(32*var(--event-unit))] flex-shrink-0 items-center justify-center rounded-full border-[1.5px]">
+                <LuLock
+                  className="h-[calc(16*var(--event-unit))] w-[calc(16*var(--event-unit))]"
+                  aria-hidden="true"
+                />
               </span>
               <div className="min-w-0">
                 <Heading>Members only</Heading>
-                <Subtext>Signup for this event requires an active membership.</Subtext>
+                {/* Sign-in sits inline in the subtext rather than on its own
+                    line under the button, so this state isn't taller than the rest. */}
+                <Subtext>
+                  Signup for this event requires an active membership.
+                  {status === "members-only-logged-out" && (
+                    <>
+                      {" "}
+                      Already a member?{" "}
+                      <Link
+                        href={getEventSignInHref(eventId)}
+                        className="text-primary hover:text-primary-light underline"
+                      >
+                        Sign in
+                      </Link>
+                    </>
+                  )}
+                </Subtext>
               </div>
             </div>
-            <div className="flex flex-col items-stretch gap-[8px] lg:flex-1">
-              <EventPillButton href={JOIN_HREF}>Join to Register</EventPillButton>
-              {status === "members-only-logged-out" && (
-                <p className="text-muted-foreground text-center text-[12px]">
-                  Already a member?{" "}
-                  <Link
-                    href={getEventSignInHref(eventId)}
-                    className="text-primary hover:text-primary-light underline"
-                  >
-                    Sign in
-                  </Link>
-                </p>
-              )}
-            </div>
+            <EventPillButton href={JOIN_HREF} size="panel">
+              Become A Member
+            </EventPillButton>
           </div>
         );
 
@@ -169,35 +172,26 @@ const EventCTA = ({
         // Same layout as "Event full". Still registerable -> a blue pill that
         // reads "Signups Open" and turns into "Register Now" on hover/focus;
         // closed (or nowhere to register) -> grey and not clickable.
-        const target =
-          status === "in-progress"
-            ? registrationHref
-              ? { href: registrationHref, external: false }
-              : registrationLink
-                ? { href: registrationLink, external: true }
-                : null
-            : status === "in-progress-external" && registrationLink
-              ? { href: registrationLink, external: true }
-              : null;
+        const target = getInProgressTarget(status, registrationHref, registrationLink);
 
         return (
           <>
             <Heading>Event in progress</Heading>
-            <ButtonRow>
-              {target ? (
-                <EventPillButton
-                  href={target.href}
-                  external={target.external}
-                  ariaLabel="Signups open - Register Now"
-                  hoverLabel="Register Now"
-                >
-                  Signups Open
-                </EventPillButton>
-              ) : (
-                <EventPillButton variant="disabled">Signups Closed</EventPillButton>
-              )}
-              {learnMore}
-            </ButtonRow>
+            {target ? (
+              <EventPillButton
+                href={target.href}
+                external={target.external}
+                ariaLabel="Signups open - Register Now"
+                hoverLabel="Register Now"
+                size="panel"
+              >
+                Signups Open
+              </EventPillButton>
+            ) : (
+              <EventPillButton variant="disabled" size="panel">
+                Signups Closed
+              </EventPillButton>
+            )}
           </>
         );
       }
@@ -206,10 +200,9 @@ const EventCTA = ({
         return (
           <>
             <Heading>Event full</Heading>
-            <ButtonRow>
-              <EventPillButton variant="disabled">No Spots Remaining</EventPillButton>
-              {learnMore}
-            </ButtonRow>
+            <EventPillButton variant="disabled" size="panel">
+              No spots remaining
+            </EventPillButton>
           </>
         );
 
@@ -219,35 +212,27 @@ const EventCTA = ({
             <Heading
               icon={
                 <LuCircleCheck
-                  size={24}
-                  className="text-primary-light flex-shrink-0"
+                  className="text-primary-light h-[calc(32*var(--event-unit))] w-[calc(32*var(--event-unit))] flex-shrink-0"
                   aria-hidden="true"
                 />
               }
             >
               You&apos;re signed up!
             </Heading>
-            <ButtonRow>
-              {registrationHref ? (
-                <EventPillButton href={registrationHref}>View Registration</EventPillButton>
-              ) : (
-                <EventPillButton variant="disabled">View Registration</EventPillButton>
-              )}
-              {learnMore}
-            </ButtonRow>
+            {registrationHref ? (
+              <EventPillButton href={registrationHref} size="panel">
+                View Registration
+              </EventPillButton>
+            ) : (
+              <EventPillButton variant="disabled" size="panel">
+                View Registration
+              </EventPillButton>
+            )}
           </>
         );
 
       case "concluded":
-        // With nowhere to send "View Recap" (e.g. inside the event modal, which
-        // is the recap), just say it's over rather than show a dead button.
-        return onLearnMore || learnMoreHref ? (
-          <EventPillButton variant="secondary" onClick={onLearnMore} href={learnMoreHref}>
-            Event Concluded: View Recap
-          </EventPillButton>
-        ) : (
-          <Heading>This event has ended</Heading>
-        );
+        return <Heading>This event has ended</Heading>;
     }
   };
 
@@ -260,11 +245,7 @@ const EventCTA = ({
   return (
     <div
       data-status={status}
-      className={`flex w-full flex-col gap-[8px] ${
-        isPanel
-          ? `border-border rounded-[24px] border p-[24px] ${isTinted ? "bg-surface-faint" : "bg-white"}`
-          : ""
-      }`}
+      className={`border-border shadow-panel flex w-full flex-col gap-[calc(16*var(--event-unit))] rounded-[calc(24*var(--event-unit))] border p-[calc(20*var(--event-unit))] ${isTinted ? "bg-surface-faint" : "bg-white"} ${className}`}
     >
       {renderContent()}
     </div>

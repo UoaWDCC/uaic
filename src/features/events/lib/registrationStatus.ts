@@ -1,4 +1,5 @@
 import type { Event, EventSignup } from "../../../../payload-types";
+import { isOnsiteRegistrationLive } from "./onsiteRegistration";
 
 // Every call-to-action an event can show, one per Figma "EventCTA" variant.
 // Derived once per event by `getRegistrationStatus` so components only ever
@@ -27,29 +28,6 @@ export type RegistrationStatus =
   // `closeRegistrationOnStart` ticked or there was nothing to register for.
   | "in-progress-closed"
   | "concluded";
-
-// How many description lines the event card has room for on desktop, where
-// it's a fixed height: the taller the CTA, the fewer lines. Lives next to the
-// statuses so a new status can't be added without deciding this.
-const CARD_DESCRIPTION_LINES: Record<RegistrationStatus, 1 | 2 | 3> = {
-  // Buttons only.
-  external: 3,
-  "requires-signup": 3,
-  concluded: 3,
-  // A heading above the buttons.
-  "members-only": 2,
-  full: 2,
-  registered: 2,
-  "in-progress": 2,
-  "in-progress-external": 2,
-  "in-progress-closed": 2,
-  // Heading + wrapping subtext (and the sign-in prompt for locked).
-  open: 1,
-  "members-only-logged-out": 1,
-  "members-only-non-member": 1,
-};
-
-export const cardDescriptionLines = (status: RegistrationStatus) => CARD_DESCRIPTION_LINES[status];
 
 export interface EventViewer {
   isLoggedIn: boolean;
@@ -130,13 +108,12 @@ export const getRegistrationStatus = (
   return event.requiresMembership ? "members-only" : "requires-signup";
 };
 
-// Whether CTAs link to the onsite registration page (#430). With this off they
-// fall back to the event's external registration link if it has one, or
-// render disabled - never a link to a 404.
-export const ONSITE_REGISTRATION_LIVE = true;
-
+// CTAs link to the onsite registration page (#430) only when it's switched on
+// (see isOnsiteRegistrationLive). With it off they fall back to the event's
+// external registration link if it has one, or render disabled - never a link
+// to a 404.
 export const getEventRegistrationHref = (eventId: string): string | null =>
-  ONSITE_REGISTRATION_LIVE ? `/events/${eventId}/register` : null;
+  isOnsiteRegistrationLive() ? `/events/${eventId}/register` : null;
 
 // "Sign in" for a members-only event sends the user back to its registration
 // page afterwards (see safeRedirectPath). Plain /login if that page is off.
