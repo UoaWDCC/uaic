@@ -14,6 +14,7 @@ import {
   validatePersonalDetails,
   type PersonalDetailsErrors,
 } from "../utils/validatePersonalDetails";
+import { isUoAEmail } from "@/lib/emailDomain";
 
 const YEAR_LABELS: Record<NonNullable<MemberProfile["universityYear"]>, string> = {
   year1: "1st Year",
@@ -57,6 +58,8 @@ const PersonalDetailsCard = ({ user, member, onSaved }: PersonalDetailsCardProps
     member?.universityYear ?? null,
   );
 
+  const isUoA = isUoAEmail(user.email);
+
   const [isYearOpen, setIsYearOpen] = useState(false);
 
   /* Only paid members have a full Member record that can be saved (the route enforces this too) */
@@ -85,7 +88,7 @@ const PersonalDetailsCard = ({ user, member, onSaved }: PersonalDetailsCardProps
       phoneNumber: phoneNumber.trim(),
     };
 
-    const errors = validatePersonalDetails(details);
+    const errors = validatePersonalDetails(details, { requireStudentId: isUoA });
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) {
       setError(null);
@@ -155,22 +158,26 @@ const PersonalDetailsCard = ({ user, member, onSaved }: PersonalDetailsCardProps
 
   const personalDetails: DetailField[] = [
     ...nameFields,
-    {
-      label: "Student ID",
-      inputId: `${idPrefix}-studentId`,
-      error: fieldErrors.studentId,
-      value: isEditingDetails ? (
-        <input
-          {...inputProps("studentId")}
-          value={studentId}
-          onChange={(e) => setStudentId(e.target.value)}
-          inputMode="numeric"
-          maxLength={10}
-        />
-      ) : (
-        maskStudentID(member?.studentId ?? "")
-      ),
-    },
+    ...(isUoA
+      ? [
+          {
+            label: "Student ID",
+            inputId: `${idPrefix}-studentId`,
+            error: fieldErrors.studentId,
+            value: isEditingDetails ? (
+              <input
+                {...inputProps("studentId")}
+                value={studentId}
+                onChange={(e) => setStudentId(e.target.value)}
+                inputMode="numeric"
+                maxLength={10}
+              />
+            ) : (
+              maskStudentID(member?.studentId ?? "")
+            ),
+          },
+        ]
+      : []),
     {
       label: "University Email",
       value: user.email,
