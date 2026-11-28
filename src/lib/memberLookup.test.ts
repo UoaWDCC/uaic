@@ -34,4 +34,10 @@ describe("memberIdentityWhere", () => {
   it("returns null when there is nothing to match on", () => {
     expect(memberIdentityWhere({})).toBeNull();
   });
+
+  it("matches email case-insensitively, including rows saved in the original casing", () => {
+    expect(memberIdentityWhere({ email: "Test@Example.com" })).toEqual({
+      or: [{ email: { equals: "test@example.com" } }, { email: { equals: "Test@Example.com" } }],
+    });
+  });
 });

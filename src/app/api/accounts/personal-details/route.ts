@@ -41,7 +41,6 @@ export async function PATCH(req: NextRequest) {
     requireStudentId: isUoAEmail(session.user.email),
   });
   if (Object.keys(errors).length > 0) {
-    console.log("personal-details rejected:", { body, errors }); // temporary - delete after debugging
     return NextResponse.json(
       { error: Object.values(errors)[0], fieldErrors: errors },
       { status: 400 },
