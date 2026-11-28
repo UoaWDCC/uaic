@@ -40,14 +40,18 @@ function validateName(value: string, label: string) {
  * Validates whichever fields are present - `undefined` means "not being updated" and is
  * skipped, so the route can accept partial updates. Strings are expected to be trimmed.
  */
-export function validatePersonalDetails(details: {
-  firstName?: unknown;
-  lastName?: unknown;
-  studentId?: unknown;
-  phoneNumber?: unknown;
-  degrees?: unknown;
-  universityYear?: unknown;
-}): PersonalDetailsErrors {
+export function validatePersonalDetails(
+  details: {
+    firstName?: unknown;
+    lastName?: unknown;
+    studentId?: unknown;
+    phoneNumber?: unknown;
+    degrees?: unknown;
+    universityYear?: unknown;
+  },
+  options: { requireStudentId?: boolean } = {},
+): PersonalDetailsErrors {
+  const { requireStudentId = true } = options;
   const errors: PersonalDetailsErrors = {};
   const { firstName, lastName, studentId, phoneNumber, degrees, universityYear } = details;
 
@@ -68,9 +72,11 @@ export function validatePersonalDetails(details: {
   }
 
   if (typeof studentId === "string") {
-    if (!studentId) errors.studentId = "Student ID is required.";
-    else if (!STUDENT_ID_PATTERN.test(studentId))
+    if (!studentId) {
+      if (requireStudentId) errors.studentId = "Student ID is required.";
+    } else if (!STUDENT_ID_PATTERN.test(studentId)) {
       errors.studentId = "Student ID must be 7-10 digits.";
+    }
   }
 
   if (phoneNumber !== undefined && phoneNumber !== null && phoneNumber !== "") {

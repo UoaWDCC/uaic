@@ -6,6 +6,7 @@ import {
   validatePersonalDetails,
   type UniversityYear,
 } from "@/features/membership/utils/validatePersonalDetails";
+import { isUoAEmail } from "@/lib/emailDomain";
 
 const trimIfString = (value: unknown) => (typeof value === "string" ? value.trim() : value);
 
@@ -30,14 +31,17 @@ export async function PATCH(req: NextRequest) {
   const details = {
     firstName: trimIfString(body.firstName),
     lastName: trimIfString(body.lastName),
-    studentId: trimIfString(body.studentId),
+    studentId: trimIfString(body.studentId ?? undefined),
     phoneNumber: trimIfString(body.phoneNumber),
     degrees: trimIfString(body.degrees),
     universityYear: body.universityYear,
   };
 
-  const errors = validatePersonalDetails(details);
+  const errors = validatePersonalDetails(details, {
+    requireStudentId: isUoAEmail(session.user.email),
+  });
   if (Object.keys(errors).length > 0) {
+    console.log("personal-details rejected:", { body, errors }); // temporary - delete after debugging
     return NextResponse.json(
       { error: Object.values(errors)[0], fieldErrors: errors },
       { status: 400 },
@@ -47,7 +51,7 @@ export async function PATCH(req: NextRequest) {
   const memberData = {
     firstName: details.firstName as string | undefined,
     lastName: details.lastName as string | undefined,
-    studentId: details.studentId as string | undefined,
+    studentId: (details.studentId as string | undefined) || undefined,
     degrees: details.degrees as string | undefined,
     // "" / null clear the optional fields - payload treats undefined as "don't change"
     phoneNumber:
