@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "UAIC",
+    short_name: "UAIC",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",
