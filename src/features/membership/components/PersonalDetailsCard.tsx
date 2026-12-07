@@ -179,7 +179,7 @@ const PersonalDetailsCard = ({ user, member, onSaved }: PersonalDetailsCardProps
         ]
       : []),
     {
-      label: "University Email",
+      label: isUoA ? "University Email" : "Email",
       value: user.email,
     },
     {

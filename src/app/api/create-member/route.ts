@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPayload } from "payload";
 import config from "@payload-config";
-import { cleanIdentifier, memberIdentityWhere } from "@/lib/memberLookup";
+import { cleanIdentifier, memberIdentityWhere, normaliseEmail } from "@/lib/memberLookup";
 
 export async function POST(request: NextRequest) {
   try {
@@ -9,14 +9,14 @@ export async function POST(request: NextRequest) {
     const [firstName, lastName] = data.name.split("|");
     const payload = await getPayload({ config });
 
-    const email = cleanIdentifier(data.email);
+    const email = normaliseEmail(data.email);
     if (!email) {
       return NextResponse.json({ error: "Email is required." }, { status: 400 });
     }
 
     // Non-UoA members have no UPI or student ID, so only match on identifiers that exist.
     const where = memberIdentityWhere({
-      email,
+      email: data.email,
       upi: data.upi,
       studentId: data.studentId,
     });
