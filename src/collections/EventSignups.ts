@@ -22,6 +22,10 @@ export const EventSignups: CollectionConfig = {
     // /api/event-signups. Local API calls (payload.find() in a route handler or
     // server component) default to overrideAccess: true and skip this entirely -
     // those callers have to scope by member themselves.
+    //
+    // Our member-facing routes live at /api/signups, not /api/event-signups -
+    // a Next route on this collection's path would shadow Payload's REST API
+    // and break Save/Delete in the admin panel.
     read: async ({ req }) => {
       if (isStaffUser(req.user)) {
         return true;

@@ -12,7 +12,7 @@ vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 const { POST } = await import("./route");
 
 const request = () =>
-  new NextRequest("http://localhost/api/event-signups", {
+  new NextRequest("http://localhost/api/signups", {
     method: "POST",
     body: JSON.stringify({ event: "abc" }),
   });
@@ -22,7 +22,7 @@ afterEach(() => {
   getSession.mockClear();
 });
 
-describe("POST /api/event-signups", () => {
+describe("POST /api/signups", () => {
   it("refuses signups where onsite registration is off, before checking the session", async () => {
     vi.stubEnv("NEXT_PUBLIC_ONSITE_REGISTRATION", "");
     const res = await POST(request());
