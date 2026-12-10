@@ -5,16 +5,13 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 import { NextRequest } from "next/server";
 import type { getPayload as GetPayload } from "@/lib/payload";
 import type { auth as Auth } from "@/lib/auth";
-import type {
-  PATCH as PatchHandler,
-  DELETE as DeleteHandler,
-} from "@/app/api/event-signups/[id]/route";
+import type { PATCH as PatchHandler, DELETE as DeleteHandler } from "@/app/api/signups/[id]/route";
 
 // Creating test events triggers the collection's revalidation hook, but Vitest
 // has no Next.js request/cache context. Keep Payload real and mock the cache call.
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
-describe("/api/event-signups/:id", () => {
+describe("/api/signups/:id", () => {
   let mongod: MongoMemoryServer;
   let getPayload: typeof GetPayload;
   let auth: typeof Auth;
@@ -96,7 +93,7 @@ describe("/api/event-signups/:id", () => {
 
   const patch = (id: string, body: unknown, headers?: Headers) =>
     PATCH(
-      new NextRequest(`http://localhost:3000/api/event-signups/${id}`, {
+      new NextRequest(`http://localhost:3000/api/signups/${id}`, {
         method: "PATCH",
         headers,
         body: JSON.stringify(body),
@@ -106,7 +103,7 @@ describe("/api/event-signups/:id", () => {
 
   const cancel = (id: string, headers?: Headers) =>
     DELETE(
-      new NextRequest(`http://localhost:3000/api/event-signups/${id}`, {
+      new NextRequest(`http://localhost:3000/api/signups/${id}`, {
         method: "DELETE",
         headers,
       }),
@@ -138,7 +135,7 @@ describe("/api/event-signups/:id", () => {
     // static top-level import, which would be hoisted and run too early.
     ({ getPayload } = await import("@/lib/payload"));
     ({ auth } = await import("@/lib/auth"));
-    ({ PATCH, DELETE } = await import("@/app/api/event-signups/[id]/route"));
+    ({ PATCH, DELETE } = await import("@/app/api/signups/[id]/route"));
 
     [owner, otherMember] = await Promise.all([
       signUpMember("edit-owner@aucklanduni.ac.nz"),

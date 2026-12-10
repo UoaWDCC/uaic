@@ -12,7 +12,7 @@ export async function savePersonalDetails(details: PersonalDetailsInput): Promis
     body: JSON.stringify({
       firstName: details.firstName.trim(),
       lastName: details.lastName.trim(),
-      studentId: details.studentId.trim(),
+      ...(details.studentId.trim() ? { studentId: details.studentId.trim() } : {}),
       degrees: details.degrees.trim(),
       universityYear: details.universityYear ?? null,
       phoneNumber: details.phoneNumber?.trim() ?? null,
