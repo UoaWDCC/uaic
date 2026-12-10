@@ -32,11 +32,14 @@ set it again. Every source below is reached with "Sign in with Google" as
 | `BETTER_AUTH_URL`, `NEXT_PUBLIC_BETTER_AUTH_URL`                     | `https://uaic.wdcc.co.nz`         | unset (uses the request's URL) / `http://localhost:3000` | -                                                                                                    |
 | `NEXT_PUBLIC_STRIPE_PUBLIC_KEY`, `STRIPE_SECRET_KEY`                 | sandbox test keys (#497 for live) | sandbox test keys                                        | Stripe "UAIC sandbox" -> Developers -> API keys.                                                     |
 | `STRIPE_WEBHOOK_SECRET`                                              | from the prod webhook endpoint    | unset / `stripe listen`                                  | Stripe -> Developers -> Webhooks -> `https://uaic.wdcc.co.nz/api/webhooks/stripe` -> Signing secret. |
-| `RESEND_API_KEY`                                                     | shared key                        | shared key                                               | Resend -> API Keys. Per-environment sending is #433 / #437.                                          |
+| `RESEND_API_KEY`                                                     | shared key                        | shared key                                               | Resend -> API Keys. On previews all mail goes to `EMAIL_RECIPIENT` (#437).                           |
 | `NEXT_PUBLIC_ONSITE_REGISTRATION`                                    | unset (off)                       | `true`                                                   | Fixed values - read by the code once #473 lands.                                                     |
 
-Local-only: `EMAIL_RECIPIENT` (default recipient for the test email script) and
-`TEST_MEMBER_EMAIL` / `TEST_MEMBER_PASSWORD` (written by `pnpm seed-test-member`).
+`EMAIL_RECIPIENT`: the team's test inbox. Locally it's the default recipient for the
+test email script. On Vercel Preview every email is sent there instead of to the real
+recipient, and if it's unset preview emails aren't sent at all (#437).
+
+Local-only: `TEST_MEMBER_EMAIL` / `TEST_MEMBER_PASSWORD` (written by `pnpm seed-test-member`).
 
 ## Third-party settings tied to a URL
 

@@ -32,6 +32,24 @@ export async function sendEmail({
   html,
   attachments,
 }: SendEmailParams) {
+  // PR previews share production's Resend key, so anyone signing up on a preview would
+  // get real mail. On previews every email goes to the internal EMAIL_RECIPIENT inbox
+  // instead - or isn't sent at all if that isn't set.
+  if (process.env.VERCEL_ENV === "preview") {
+    const previewInbox = process.env.EMAIL_RECIPIENT;
+    if (!previewInbox) {
+      console.warn(
+        `[email] Preview deployment: not sending "${subject}" to ${recipient}. Set EMAIL_RECIPIENT on Vercel Preview to receive preview emails.`,
+      );
+      return null;
+    }
+    console.warn(
+      `[email] Preview deployment: sending "${subject}" to ${previewInbox} instead of ${recipient}.`,
+    );
+    subject = `[Preview, for ${recipient}] ${subject}`;
+    recipient = previewInbox;
+  }
+
   console.log(`Sender: ${defaultFromAddress}, Recipient: ${recipient}`);
   const { data, error } = await resend.emails.send({
     from: defaultFromAddress,
