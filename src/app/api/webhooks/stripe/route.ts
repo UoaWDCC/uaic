@@ -46,13 +46,35 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ received: true });
     }
 
+    // A member who already has a record (e.g. renewing) is marked paid here - this
+    // webhook is the only place hasPaid is set. Matched on email only, so a shared
+    // UPI / student ID can't mark someone else as paid.
+    const emailWhere = memberIdentityWhere({ email: paymentIntent.metadata.email });
+    const sameEmail = emailWhere
+      ? await payload.find({ collection: "member", where: emailWhere, limit: 1 })
+      : null;
+    const existing = sameEmail?.docs[0];
+
     // Non-UoA members have no UPI or student ID, so only match on identifiers that exist.
     const where = memberIdentityWhere({ email, upi, studentId });
     const isDuplicate = where
       ? (await payload.find({ collection: "member", where, limit: 1 })).docs.length > 0
       : false;
 
-    if (isDuplicate) {
+    if (existing) {
+      try {
+        await payload.update({
+          collection: "member",
+          id: existing.id,
+          overrideAccess: true,
+          data: { hasPaid: true, paymentDate: new Date().toISOString() },
+        });
+        console.log(`[webhook] Marked existing member ${email} as paid.`);
+      } catch (error) {
+        console.error("Failed to mark member as paid: ", error);
+        return NextResponse.json({ error: "Failed to update member" }, { status: 500 });
+      }
+    } else if (isDuplicate) {
       console.log(`[webhook] Duplicate member detected for ${email} — skipping creation.`);
     } else {
       const [firstName, lastName] = (paymentIntent.metadata.name || "").split("|");

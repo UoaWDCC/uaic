@@ -4,36 +4,26 @@ import { RiArrowDropDownLine } from "react-icons/ri";
 import { CardNumberElement, CardExpiryElement, CardCvcElement } from "@stripe/react-stripe-js";
 import type { Member } from "../../../../payload-types";
 
-// The `/api/update-member` route passes this straight into `payload.update()`
-// for the `member` collection, so it's derived from the generated `Member`
-// type rather than hand-typed - keeps the select-field unions (ethnicity,
-// gender, universityYear, memberType) from drifting out of sync with the
-// actual schema in src/collections/Member.ts.
+// Body for `/api/update-member`, derived from the generated `Member` type so it
+// can't drift from src/collections/Member.ts. hasPaid / paymentDate / memberType
+// aren't sent - the Stripe webhook sets those - and the route finds the member
+// from the session, not an email in the body.
 type MemberSignupPayload = Pick<
   Member,
-  | "firstName"
-  | "lastName"
-  | "upi"
-  | "studentId"
-  | "degrees"
-  | "majors"
-  | "paymentDate"
-  | "memberType"
-  | "hasPaid"
-> &
-  Partial<Pick<Member, "email">> & {
-    // NOT Pick<Member, ...> for these three - the real `Member` type
-    // constrains them to Payload's select-field enum values (e.g.
-    // "european" | "maori" | ...), but this component's dropdowns actually
-    // send their display labels ("European", "Male", "Year 1", ...), which
-    // don't match any of those enum values. That's a pre-existing data bug
-    // (see issue filed for it), not something to paper over with a cast here
-    // - typed as plain `string` to reflect what this component actually
-    // produces today.
-    ethnicity: string;
-    gender: string;
-    universityYear: string;
-  };
+  "firstName" | "lastName" | "upi" | "studentId" | "degrees" | "majors"
+> & {
+  // NOT Pick<Member, ...> for these three - the real `Member` type
+  // constrains them to Payload's select-field enum values (e.g.
+  // "european" | "maori" | ...), but this component's dropdowns actually
+  // send their display labels ("European", "Male", "Year 1", ...), which
+  // don't match any of those enum values. That's a pre-existing data bug
+  // (see issue filed for it), not something to paper over with a cast here
+  // - typed as plain `string` to reflect what this component actually
+  // produces today.
+  ethnicity: string;
+  gender: string;
+  universityYear: string;
+};
 
 const CheckoutPage = ({
   amount,
@@ -148,15 +138,7 @@ const CheckoutPage = ({
             gender,
             universityYear,
             majors,
-            paymentDate: new Date().toISOString(),
-            memberType: "newMember",
-            hasPaid: true,
           };
-
-          // Only add email if it's not empty
-          if (email && email.trim() !== "placeholder") {
-            payloadData.email = email;
-          }
 
           // 3. Make a single fetch request
           const response = await fetch("/api/update-member", {
