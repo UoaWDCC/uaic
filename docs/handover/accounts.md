@@ -46,7 +46,7 @@ When people leave, change this account's password and review its 2-step verifica
 
 ### Vercel
 
-- **Used for:** production hosting (`uaic.wdcc.co.nz`, also `uaic-uaic-wdcc.vercel.app`) and a preview deployment for every PR. Pushes to `main` deploy production.
+- **Used for:** production hosting (`uaic.wdcc.co.nz`, also `uaic-uaic-wdcc.vercel.app`) and a preview deployment for every PR. Pushes to `main` deploy production; `develop` deploys QA (see `docs/environments.md`).
 - **Account:** Vercel user `uaic-1185` - sign in with Google as `uaic@projects.wdcc.co.nz`. It owns the `uaic-wdcc` team; the project is `uaic`.
 - **Plan:** Hobby. Hobby accounts **can't have team members**, so access is by sharing the login, not by inviting people. Don't try to "invite" someone - they won't be able to join.
 - **Env vars it holds:** `DATABASE_URI`, `PAYLOAD_SECRET`, `BETTER_AUTH_SECRET`, `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLIC_KEY`, `RESEND_API_KEY`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`. `DATABASE_URI` is set separately for Production (`uaic-prod`) and Preview (`uaic-dev`); the rest are still scoped to Production **and** Preview together, and `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_WEBHOOK_SECRET` and `BETTER_AUTH_URL` / `NEXT_PUBLIC_BETTER_AUTH_URL` are missing - see #494.
