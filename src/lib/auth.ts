@@ -6,6 +6,17 @@ const uri = process.env.DATABASE_URI as string;
 export const client = new MongoClient(uri);
 const db = client.db();
 
+// One account row per sign-in identity (#410). Better Auth doesn't create indexes on
+// MongoDB, and without this nothing stops duplicate rows, which lock the user out with
+// "Multiple accounts match the same accountId". Safe to run on every start - it's a
+// no-op once the index exists. If it fails, the database already has duplicates to
+// clean up first (see #411).
+db.collection("account")
+  .createIndex({ providerId: 1, accountId: 1 }, { unique: true })
+  .catch((error) => {
+    console.error("[auth] Couldn't create the unique account index:", error.message);
+  });
+
 export const auth = betterAuth({
   database: mongodbAdapter(db),
   advanced: {
@@ -40,20 +51,6 @@ export const auth = betterAuth({
       clientId: process.env.GOOGLE_CLIENT_ID as string,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
       disableImplicitSignUp: true,
-    },
-  },
-  databaseHooks: {
-    user: {
-      create: {
-        after: async (user) => {
-          const existing = await db.collection("member").findOne({ email: user.email });
-
-          if (existing) {
-            console.log(`[auth] Duplicate member detected for ${user.email} — skipping creation.`);
-            return;
-          }
-        },
-      },
     },
   },
 });
