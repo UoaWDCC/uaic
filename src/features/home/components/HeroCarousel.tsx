@@ -2,6 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
+import Skeleton from "@/components/Skeleton";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectFade } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
@@ -37,6 +38,7 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ images, onSlideChange, swip
         {safeImages.map((img, i) => (
           <SwiperSlide key={i}>
             <div className="relative h-full w-full">
+              <Skeleton className="absolute inset-0" />
               <Image
                 src={img}
                 alt=""

@@ -49,6 +49,16 @@
      to generate duration-* utilities; a plain --duration-* key compiles to nothing */
   --transition-duration-base: 300ms;
   --transition-duration-fast: 200ms;
+  --animate-shimmer: skeleton-shimmer 2s linear infinite;
+
+  @keyframes skeleton-shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
 
   /* Shadow */
   --shadow-input-group: 0 2px 8px rgba(11, 26, 43, 0.08);
