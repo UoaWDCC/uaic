@@ -280,149 +280,151 @@ const AllArticles = ({ bulletins }: AllArticlesProps) => {
       {/* Padding mirrors the navbar (px-6, and px-6 + the logo's ml-10 at lg) so
           the page content lines up with the logo and nav links above it. */}
       <div className="flex w-full flex-col px-6 py-12 lg:px-16 lg:py-20">
-        {/* Header — type scale taken from Figma (Figtree 34.27 / 65.11 / 16) */}
-        <PageHeader
-          kicker="Readup"
-          title="All Articles"
-          description="Explore a collection of insights, analysis, and perspectives from the UoA Investment Club, covering markets, companies, investment strategies, and the wider world of finance."
-        />
+        <div className="mx-auto w-full max-w-[1444.56px]">
+          {/* Header — type scale taken from Figma (Figtree 34.27 / 65.11 / 16) */}
+          <PageHeader
+            kicker="Readup"
+            title="All Articles"
+            description="Explore a collection of insights, analysis, and perspectives from the UoA Investment Club, covering markets, companies, investment strategies, and the wider world of finance."
+          />
 
-        {/* Search + filters */}
-        <div className="mt-10 flex flex-col gap-4 lg:mt-24 lg:flex-row lg:items-center lg:gap-6">
-          <div className="relative w-full lg:flex-1">
-            <GoSearch className="text-ink/40 pointer-events-none absolute top-1/2 left-5 h-4 w-4 -translate-y-1/2 lg:h-5 lg:w-5" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(event) => {
-                setSearchQuery(event.target.value);
-                setCurrentPage(1);
-              }}
-              placeholder="Search by title or issue #..."
-              aria-label="Search articles by title or issue number"
-              className="text-ink shadow-input-group placeholder:text-ink/40 focus:ring-ring/40 w-full rounded-full bg-white py-3 pr-5 pl-12 text-[13px] outline-none focus:ring-2 lg:py-3.5 lg:pl-14 lg:text-[15px]"
-            />
-          </div>
+          {/* Search + filters */}
+          <div className="mt-10 flex flex-col gap-4 lg:mt-24 lg:flex-row lg:items-center lg:gap-6">
+            <div className="relative w-full lg:flex-1">
+              <GoSearch className="text-ink/40 pointer-events-none absolute top-1/2 left-5 h-4 w-4 -translate-y-1/2 lg:h-5 lg:w-5" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => {
+                  setSearchQuery(event.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Search by title or issue #..."
+                aria-label="Search articles by title or issue number"
+                className="text-ink shadow-input-group placeholder:text-ink/40 focus:ring-ring/40 w-full rounded-full bg-white py-3 pr-5 pl-12 text-[13px] outline-none focus:ring-2 lg:py-3.5 lg:pl-14 lg:text-[15px]"
+              />
+            </div>
 
-          {/* Same "Sort By Category" bar as before — one shadowed surface with
+            {/* Same "Sort By Category" bar as before — one shadowed surface with
               a label — but each pill is now its own dropdown trigger instead
               of a static, always-visible option. A fixed radius rather than
               rounded-full: rounded-full is relative to height, so once the
               pills wrap onto a second row on narrow screens the corners
               balloon into an oversized blob instead of staying consistent. */}
-          <div className="shadow-input-group flex w-full items-center gap-2 rounded-[28px] bg-white p-1.5 lg:w-auto lg:p-2">
-            {/* Own div so the label never gets caught up in the pills'
+            <div className="shadow-input-group flex w-full items-center gap-2 rounded-[28px] bg-white p-1.5 lg:w-auto lg:p-2">
+              {/* Own div so the label never gets caught up in the pills'
                 wrapping — it stays pinned top-left, only the pills row
                 wraps beneath it. */}
-            <span className="text-primary shrink-0 px-2 py-1.5 text-[12px] font-semibold lg:px-3 lg:py-2 lg:text-[14px]">
-              Sort By
-            </span>
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 lg:flex-none">
-              <FilterPill
-                options={[ALL_SEMESTERS, ...semesters]}
-                value={selectedSemester}
-                defaultValue={ALL_SEMESTERS}
-                onChange={(value) => {
-                  setSelectedSemester(value);
-                  setCurrentPage(1);
-                }}
-                ariaLabel="Filter articles by semester"
-              />
-              <FilterPill
-                options={["Latest", "Oldest"]}
-                value={sortOrder}
-                defaultValue="Latest"
-                onChange={(value) => {
-                  setSortOrder(value as SortOrder);
-                  setCurrentPage(1);
-                }}
-                ariaLabel="Sort articles by date"
-              />
-              <FilterPill
-                options={[ALL_READ_TIMES, ...READ_TIME_BUCKETS]}
-                value={selectedReadTime}
-                defaultValue={ALL_READ_TIMES}
-                onChange={(value) => {
-                  setSelectedReadTime(value);
-                  setCurrentPage(1);
-                }}
-                ariaLabel="Filter articles by read time"
-              />
+              <span className="text-primary shrink-0 px-2 py-1.5 text-[12px] font-semibold lg:px-3 lg:py-2 lg:text-[14px]">
+                Sort By
+              </span>
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 lg:flex-none">
+                <FilterPill
+                  options={[ALL_SEMESTERS, ...semesters]}
+                  value={selectedSemester}
+                  defaultValue={ALL_SEMESTERS}
+                  onChange={(value) => {
+                    setSelectedSemester(value);
+                    setCurrentPage(1);
+                  }}
+                  ariaLabel="Filter articles by semester"
+                />
+                <FilterPill
+                  options={["Latest", "Oldest"]}
+                  value={sortOrder}
+                  defaultValue="Latest"
+                  onChange={(value) => {
+                    setSortOrder(value as SortOrder);
+                    setCurrentPage(1);
+                  }}
+                  ariaLabel="Sort articles by date"
+                />
+                <FilterPill
+                  options={[ALL_READ_TIMES, ...READ_TIME_BUCKETS]}
+                  value={selectedReadTime}
+                  defaultValue={ALL_READ_TIMES}
+                  onChange={(value) => {
+                    setSelectedReadTime(value);
+                    setCurrentPage(1);
+                  }}
+                  ariaLabel="Filter articles by read time"
+                />
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Article grid — 1 up on phones, 2 up from tablet, 3 up on extra-wide screens */}
-        <div className="mt-6 lg:mt-8" aria-live="polite" ref={gridRef}>
-          {pageBulletins.length > 0 ? (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 2xl:grid-cols-3">
-              {pageBulletins.map((bulletin) => (
-                <ArticleCard key={bulletin.id} contentToDisplay={toArticleCard(bulletin)} />
-              ))}
-            </div>
-          ) : (
-            <p className="text-ink/60 py-12 text-center text-[14px]">
-              {bulletins.length === 0
-                ? "No articles have been published yet."
-                : "No articles match your filters."}
-            </p>
+          {/* Article grid — 1 up on phones, 2 up from tablet, 3 up on extra-wide screens */}
+          <div className="mt-6 lg:mt-8" aria-live="polite" ref={gridRef}>
+            {pageBulletins.length > 0 ? (
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 2xl:grid-cols-3">
+                {pageBulletins.map((bulletin) => (
+                  <ArticleCard key={bulletin.id} contentToDisplay={toArticleCard(bulletin)} />
+                ))}
+              </div>
+            ) : (
+              <p className="text-ink/60 py-12 text-center text-[14px]">
+                {bulletins.length === 0
+                  ? "No articles have been published yet."
+                  : "No articles match your filters."}
+              </p>
+            )}
+          </div>
+
+          {/* Pagination — same white bar, shadow and active pill as the filter
+            row. Shown even on a single page, but not over an empty result. */}
+          {pageBulletins.length > 0 && (
+            <nav aria-label="Article pagination" className="mt-10 flex justify-center lg:mt-14">
+              <div className="shadow-input-group flex max-w-full [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-full bg-white p-1.5 lg:gap-2 lg:p-2 [&::-webkit-scrollbar]:hidden">
+                <button
+                  type="button"
+                  aria-label="Previous page"
+                  disabled={activePage === 1}
+                  onClick={() => goToPage(activePage - 1)}
+                  className="text-primary duration-fast hover:bg-surface-faint flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent lg:h-9 lg:w-9"
+                >
+                  <GoChevronLeft className="h-4 w-4 lg:h-5 lg:w-5" />
+                </button>
+
+                {getPageItems(totalPages, activePage).map((item, index) =>
+                  item === ELLIPSIS ? (
+                    <span
+                      key={`gap-${index}`}
+                      aria-hidden="true"
+                      className="text-ink/40 shrink-0 px-1 text-[12px] lg:text-[13px]"
+                    >
+                      {ELLIPSIS}
+                    </span>
+                  ) : (
+                    <button
+                      key={item}
+                      type="button"
+                      aria-label={`Page ${item}`}
+                      aria-current={item === activePage ? "page" : undefined}
+                      onClick={() => goToPage(item)}
+                      className={`duration-fast flex h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-2 text-[12px] transition-colors lg:h-9 lg:min-w-9 lg:text-[13px] ${
+                        item === activePage
+                          ? "from-primary to-primary-light bg-gradient-to-l font-semibold text-white"
+                          : "text-ink/50 hover:bg-surface-faint hover:text-primary"
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  ),
+                )}
+
+                <button
+                  type="button"
+                  aria-label="Next page"
+                  disabled={activePage === totalPages}
+                  onClick={() => goToPage(activePage + 1)}
+                  className="text-primary duration-fast hover:bg-surface-faint flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent lg:h-9 lg:w-9"
+                >
+                  <GoChevronRight className="h-4 w-4 lg:h-5 lg:w-5" />
+                </button>
+              </div>
+            </nav>
           )}
         </div>
-
-        {/* Pagination — same white bar, shadow and active pill as the filter
-            row. Shown even on a single page, but not over an empty result. */}
-        {pageBulletins.length > 0 && (
-          <nav aria-label="Article pagination" className="mt-10 flex justify-center lg:mt-14">
-            <div className="shadow-input-group flex max-w-full [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-full bg-white p-1.5 lg:gap-2 lg:p-2 [&::-webkit-scrollbar]:hidden">
-              <button
-                type="button"
-                aria-label="Previous page"
-                disabled={activePage === 1}
-                onClick={() => goToPage(activePage - 1)}
-                className="text-primary duration-fast hover:bg-surface-faint flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent lg:h-9 lg:w-9"
-              >
-                <GoChevronLeft className="h-4 w-4 lg:h-5 lg:w-5" />
-              </button>
-
-              {getPageItems(totalPages, activePage).map((item, index) =>
-                item === ELLIPSIS ? (
-                  <span
-                    key={`gap-${index}`}
-                    aria-hidden="true"
-                    className="text-ink/40 shrink-0 px-1 text-[12px] lg:text-[13px]"
-                  >
-                    {ELLIPSIS}
-                  </span>
-                ) : (
-                  <button
-                    key={item}
-                    type="button"
-                    aria-label={`Page ${item}`}
-                    aria-current={item === activePage ? "page" : undefined}
-                    onClick={() => goToPage(item)}
-                    className={`duration-fast flex h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-2 text-[12px] transition-colors lg:h-9 lg:min-w-9 lg:text-[13px] ${
-                      item === activePage
-                        ? "from-primary to-primary-light bg-gradient-to-l font-semibold text-white"
-                        : "text-ink/50 hover:bg-surface-faint hover:text-primary"
-                    }`}
-                  >
-                    {item}
-                  </button>
-                ),
-              )}
-
-              <button
-                type="button"
-                aria-label="Next page"
-                disabled={activePage === totalPages}
-                onClick={() => goToPage(activePage + 1)}
-                className="text-primary duration-fast hover:bg-surface-faint flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent lg:h-9 lg:w-9"
-              >
-                <GoChevronRight className="h-4 w-4 lg:h-5 lg:w-5" />
-              </button>
-            </div>
-          </nav>
-        )}
       </div>
     </section>
   );

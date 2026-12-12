@@ -48,19 +48,22 @@ const EventsPageContent = ({
       />
 
       <div className="flex w-full flex-col px-6 pt-10 pb-12 lg:px-16 lg:pt-8 lg:pb-20">
-        <EventsFilterBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+        {/* Same max width as the event cards (EventCardList), so every section lines up and stays centred on wide screens */}
+        <div className="mx-auto w-full max-w-[1444.56px]">
+          <EventsFilterBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
 
-        <div className="mt-6 lg:mt-8">
-          <EventCardList
-            events={visibleEvents}
-            registrationStatuses={registrationStatuses}
-            isPast={activeTab === "past"}
-            emptyMessage={
-              activeTab === "upcoming"
-                ? "No upcoming events at this time."
-                : "No past events to display."
-            }
-          />
+          <div className="mt-6 lg:mt-8">
+            <EventCardList
+              events={visibleEvents}
+              registrationStatuses={registrationStatuses}
+              isPast={activeTab === "past"}
+              emptyMessage={
+                activeTab === "upcoming"
+                  ? "No upcoming events at this time."
+                  : "No past events to display."
+              }
+            />
+          </div>
         </div>
       </div>
     </div>

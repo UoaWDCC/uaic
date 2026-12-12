@@ -16,17 +16,19 @@ const EventsHeader = ({ activeTab, onToggleTab }: EventsHeaderProps) => {
   return (
     <section className="bg-surface-faint w-full">
       <div className="flex w-full flex-col px-6 pt-12 lg:px-16 lg:pt-20">
-        <PageHeader
-          kicker={isUpcoming ? "Upcoming" : "Past"}
-          title="Events & Workshops"
-          description={EVENTS_DESCRIPTION}
-          action={
-            <ArrowButton
-              text={isUpcoming ? "View Past Events" : "View Upcoming Events"}
-              onClick={onToggleTab}
-            />
-          }
-        />
+        <div className="mx-auto w-full max-w-[1444.56px]">
+          <PageHeader
+            kicker={isUpcoming ? "Upcoming" : "Past"}
+            title="Events & Workshops"
+            description={EVENTS_DESCRIPTION}
+            action={
+              <ArrowButton
+                text={isUpcoming ? "View Past Events" : "View Upcoming Events"}
+                onClick={onToggleTab}
+              />
+            }
+          />
+        </div>
       </div>
     </section>
   );
