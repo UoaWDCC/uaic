@@ -54,7 +54,7 @@
     "@eslint/eslintrc": "^3.3.7",
     "@flydotio/dockerfile": "^0.7.15",
     "@tailwindcss/postcss": "^4",
-    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26",
     "@types/react": "^19",
