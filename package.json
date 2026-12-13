@@ -31,7 +31,7 @@
     "@stripe/stripe-js": "^7.10.0",
     "better-auth": "^1.7.29",
     "dotenv": "^18.0.10",
-    "graphql": "^16.14.2",
+    "graphql": "^16.15.0",
     "ics": "^3.12.1",
     "mongodb": "^7.9.1",
     "mongoose": "9.13.2",
